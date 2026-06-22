@@ -9,38 +9,128 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as LevelsRouteImport } from './routes/levels'
+import { Route as FinishRouteImport } from './routes/finish'
+import { Route as CardsRouteImport } from './routes/cards'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PlayLevelRouteImport } from './routes/play.$level'
+import { Route as CompleteLevelRouteImport } from './routes/complete.$level'
 
+const LevelsRoute = LevelsRouteImport.update({
+  id: '/levels',
+  path: '/levels',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinishRoute = FinishRouteImport.update({
+  id: '/finish',
+  path: '/finish',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CardsRoute = CardsRouteImport.update({
+  id: '/cards',
+  path: '/cards',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlayLevelRoute = PlayLevelRouteImport.update({
+  id: '/play/$level',
+  path: '/play/$level',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompleteLevelRoute = CompleteLevelRouteImport.update({
+  id: '/complete/$level',
+  path: '/complete/$level',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/cards': typeof CardsRoute
+  '/finish': typeof FinishRoute
+  '/levels': typeof LevelsRoute
+  '/complete/$level': typeof CompleteLevelRoute
+  '/play/$level': typeof PlayLevelRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/cards': typeof CardsRoute
+  '/finish': typeof FinishRoute
+  '/levels': typeof LevelsRoute
+  '/complete/$level': typeof CompleteLevelRoute
+  '/play/$level': typeof PlayLevelRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/cards': typeof CardsRoute
+  '/finish': typeof FinishRoute
+  '/levels': typeof LevelsRoute
+  '/complete/$level': typeof CompleteLevelRoute
+  '/play/$level': typeof PlayLevelRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/cards'
+    | '/finish'
+    | '/levels'
+    | '/complete/$level'
+    | '/play/$level'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/cards'
+    | '/finish'
+    | '/levels'
+    | '/complete/$level'
+    | '/play/$level'
+  id:
+    | '__root__'
+    | '/'
+    | '/cards'
+    | '/finish'
+    | '/levels'
+    | '/complete/$level'
+    | '/play/$level'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CardsRoute: typeof CardsRoute
+  FinishRoute: typeof FinishRoute
+  LevelsRoute: typeof LevelsRoute
+  CompleteLevelRoute: typeof CompleteLevelRoute
+  PlayLevelRoute: typeof PlayLevelRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/levels': {
+      id: '/levels'
+      path: '/levels'
+      fullPath: '/levels'
+      preLoaderRoute: typeof LevelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/finish': {
+      id: '/finish'
+      path: '/finish'
+      fullPath: '/finish'
+      preLoaderRoute: typeof FinishRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cards': {
+      id: '/cards'
+      path: '/cards'
+      fullPath: '/cards'
+      preLoaderRoute: typeof CardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,22 +138,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/play/$level': {
+      id: '/play/$level'
+      path: '/play/$level'
+      fullPath: '/play/$level'
+      preLoaderRoute: typeof PlayLevelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/complete/$level': {
+      id: '/complete/$level'
+      path: '/complete/$level'
+      fullPath: '/complete/$level'
+      preLoaderRoute: typeof CompleteLevelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CardsRoute: CardsRoute,
+  FinishRoute: FinishRoute,
+  LevelsRoute: LevelsRoute,
+  CompleteLevelRoute: CompleteLevelRoute,
+  PlayLevelRoute: PlayLevelRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
