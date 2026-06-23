@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { loadData, setSound, type SaveData, badgeFor } from "@/lib/storage";
 import { TOTAL_LEVELS, LEVELS, CATEGORY_ICON } from "@/lib/levels";
 import { sfx } from "@/lib/sound";
+import { loadUser, type UserProfile } from "@/lib/user";
+import { SignupScreen } from "@/components/SignupScreen";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -18,10 +20,17 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
   const [data, setData] = useState<SaveData | null>(null);
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [ready, setReady] = useState(false);
   const navigate = useNavigate();
 
-  useEffect(() => { setData(loadData()); }, []);
-  if (!data) return null;
+  useEffect(() => {
+    setData(loadData());
+    setUser(loadUser());
+    setReady(true);
+  }, []);
+  if (!ready || !data) return null;
+  if (!user) return <SignupScreen onDone={(u) => setUser(u)} />;
 
   const continueLevel = Math.min(TOTAL_LEVELS, data.unlocked);
   const hasProgress = data.completed.length > 0;
