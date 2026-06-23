@@ -52,7 +52,7 @@ export const LEVELS: Level[] = [
     facts: ["Earth is the only planet known to have life.", "About 71% of Earth's surface is covered with water.", "Earth takes 365 days to travel around the Sun."] },
   { id: 4, name: "Airplane", category: "vehicle", image: airplane,
     facts: ["Airplanes can fly higher than the clouds.", "The Wright Brothers built the first airplane in 1903.", "Some planes can carry over 800 people!"] },
-  { id: 5, name: "Red Fort", category: "monument", image: u("photo-1585136917778-ed0fdaff4d11"),
+  { id: 5, name: "Red Fort", category: "monument", image: u("photo-1705861144413-f02e38354648"),
     facts: ["The Red Fort is made of red sandstone and is in Delhi, India.", "India's Prime Minister hoists the flag here every Independence Day.", "It was built by Emperor Shah Jahan in 1648."] },
   { id: 6, name: "Elephant", category: "animal", image: elephant,
     facts: ["Elephants are the largest land animals on Earth.", "They use their trunks to drink water and pick up food.", "Elephants have an amazing memory!"] },
