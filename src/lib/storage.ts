@@ -1,4 +1,6 @@
-const KEY = "puzzle-learn-v1";
+import { loadUser } from "./user";
+
+const LEGACY_KEY = "puzzle-learn-v1";
 
 export interface SaveData {
   unlocked: number; // highest unlocked level (1..40)
@@ -20,10 +22,21 @@ const defaultData: SaveData = {
   soundOn: true,
 };
 
+export function getStorageKey() {
+  const user = loadUser();
+  if (user && user.id) {
+    if (user.id === "player_legacy") {
+      return LEGACY_KEY;
+    }
+    return `puzzle-learn-progress-${user.id}`;
+  }
+  return LEGACY_KEY;
+}
+
 export function loadData(): SaveData {
   if (typeof window === "undefined") return defaultData;
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(getStorageKey());
     if (!raw) return defaultData;
     return { ...defaultData, ...JSON.parse(raw) };
   } catch {
@@ -33,7 +46,7 @@ export function loadData(): SaveData {
 
 export function saveData(d: SaveData) {
   if (typeof window === "undefined") return;
-  localStorage.setItem(KEY, JSON.stringify(d));
+  localStorage.setItem(getStorageKey(), JSON.stringify(d));
 }
 
 export function todayStr() {

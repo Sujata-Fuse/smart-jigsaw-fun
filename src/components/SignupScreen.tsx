@@ -4,17 +4,23 @@ import { sfx } from "@/lib/sound";
 
 const AVATARS = ["🦁", "🐼", "🦊", "🐯", "🐵", "🦄", "🐰", "🐸", "🐨"];
 
-export function SignupScreen({ onDone }: { onDone: (u: UserProfile) => void }) {
-  const [name, setName] = useState("");
-  const [age, setAge] = useState<string>("");
-  const [avatar, setAvatar] = useState<string>(AVATARS[0]);
+export function SignupScreen({ onDone, initialUser }: { onDone: (u: UserProfile) => void, initialUser?: UserProfile | null }) {
+  const [name, setName] = useState(initialUser?.name || "");
+  const [nickname, setNickname] = useState(initialUser?.nickname || "");
+  const [age, setAge] = useState<string>(initialUser?.age?.toString() || "");
+  const [avatar, setAvatar] = useState<string>(initialUser?.avatar || AVATARS[0]);
   const [err, setErr] = useState<string | null>(null);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = name.trim();
-    if (trimmed.length < 2) {
+    const trimmedName = name.trim();
+    const trimmedNick = nickname.trim();
+    if (trimmedName.length < 2) {
       setErr("Please enter your name (at least 2 letters).");
+      return;
+    }
+    if (trimmedNick.length < 2) {
+      setErr("Please enter a fun nickname (at least 2 letters).");
       return;
     }
     const ageNum = age ? Number(age) : undefined;
@@ -23,10 +29,12 @@ export function SignupScreen({ onDone }: { onDone: (u: UserProfile) => void }) {
       return;
     }
     const user: UserProfile = {
-      name: trimmed,
+      ...(initialUser?.id ? { id: initialUser.id } : {}),
+      name: trimmedName,
+      nickname: trimmedNick,
       age: ageNum,
       avatar,
-      createdAt: new Date().toISOString(),
+      createdAt: initialUser?.createdAt || new Date().toISOString(),
     };
     saveUser(user);
     sfx.click();
@@ -50,10 +58,10 @@ export function SignupScreen({ onDone }: { onDone: (u: UserProfile) => void }) {
       </div>
 
       <h1 className="text-center text-4xl font-black tracking-tight">
-        <span className="bg-gradient-title">Welcome!</span>
+        <span className="bg-gradient-title">{initialUser ? "Edit Profile" : "Create Profile"}</span>
       </h1>
       <p className="mt-2 text-center text-sm text-muted-foreground">
-        Let's set up your player profile 🎉
+        {initialUser ? "Update your details below" : "Enter your details to get started 🎉"}
       </p>
 
       <form onSubmit={submit} className="mt-8 space-y-5">
@@ -65,9 +73,23 @@ export function SignupScreen({ onDone }: { onDone: (u: UserProfile) => void }) {
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Type your name"
+            placeholder="Type your real name"
             maxLength={20}
             autoFocus
+            className="w-full rounded-2xl border border-white/10 bg-card/80 px-4 py-4 text-lg font-bold outline-none focus:border-cyan/60"
+          />
+        </div>
+
+        <div>
+          <label className="mb-2 block text-xs font-bold tracking-widest text-muted-foreground">
+            CHOOSE A FUN NICKNAME *
+          </label>
+          <input
+            type="text"
+            value={nickname}
+            onChange={(e) => setNickname(e.target.value)}
+            placeholder="Enter your nickname"
+            maxLength={20}
             className="w-full rounded-2xl border border-white/10 bg-card/80 px-4 py-4 text-lg font-bold outline-none focus:border-cyan/60"
           />
         </div>
@@ -120,7 +142,7 @@ export function SignupScreen({ onDone }: { onDone: (u: UserProfile) => void }) {
           type="submit"
           className="w-full rounded-2xl border-2 border-cyan/40 bg-gradient-primary py-4 text-lg font-extrabold tracking-wide text-primary-foreground shadow-glow transition active:scale-[0.98]"
         >
-          ▶ START PLAYING
+          {initialUser ? "💾 SAVE PROFILE" : "▶ START PLAYING"}
         </button>
       </form>
     </div>
