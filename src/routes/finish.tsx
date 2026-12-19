@@ -11,7 +11,9 @@ export const Route = createFileRoute("/finish")({
 
 function FinishPage() {
   const [data, setData] = useState<SaveData | null>(null);
-  useEffect(() => setData(loadData()), []);
+  useEffect(() => {
+    loadData().then(setData);
+  }, []);
   if (!data) return null;
   const badge = badgeFor(data.streak);
   const allDone = data.completed.length >= TOTAL_LEVELS;
@@ -27,8 +29,12 @@ function FinishPage() {
 
       <div className="mt-6 grid w-full grid-cols-2 gap-3">
         <div className="rounded-2xl border border-white/10 bg-card/70 p-4">
-          <div className="text-[10px] font-bold tracking-widest text-muted-foreground">TOTAL STARS</div>
-          <div className="mt-1 text-3xl font-black text-yellow">★ {data.totalScore.toLocaleString()}</div>
+          <div className="text-[10px] font-bold tracking-widest text-muted-foreground">
+            TOTAL STARS
+          </div>
+          <div className="mt-1 text-3xl font-black text-yellow">
+            ★ {data.totalScore.toLocaleString()}
+          </div>
         </div>
         <div className="rounded-2xl border border-white/10 bg-card/70 p-4">
           <div className="text-[10px] font-bold tracking-widest text-muted-foreground">STREAK</div>
@@ -43,8 +49,18 @@ function FinishPage() {
         </div>
       )}
 
-      <Link to="/" className="mt-6 w-full rounded-2xl bg-gradient-primary py-4 text-lg font-extrabold shadow-glow">Play Again</Link>
-      <Link to="/cards" className="mt-2 w-full rounded-2xl border border-white/10 bg-card py-3 font-extrabold">View My Cards</Link>
+      <Link
+        to="/"
+        className="mt-6 block w-full rounded-2xl border-b-[6px] border-[#6d28d9] bg-[#8b5cf6] py-4 text-lg font-extrabold text-primary-foreground shadow-glow active:scale-[0.98] transition"
+      >
+        Play Again
+      </Link>
+      <Link
+        to="/cards"
+        className="mt-2 w-full rounded-2xl border border-white/10 bg-card py-3 font-extrabold"
+      >
+        View My Cards
+      </Link>
     </div>
   );
 }

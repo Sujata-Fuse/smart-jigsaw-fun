@@ -1,16 +1,23 @@
-import { loadData } from "./storage";
+import { isSoundOnLocal } from "./storage";
 
 let ctx: AudioContext | null = null;
 function getCtx(): AudioContext | null {
   if (typeof window === "undefined") return null;
   if (!ctx) {
-    try { ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)(); } catch { return null; }
+    try {
+      ctx = new (
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+      )();
+    } catch {
+      return null;
+    }
   }
   return ctx;
 }
 
 function beep(freq: number, duration = 0.12, type: OscillatorType = "sine", vol = 0.15) {
-  if (!loadData().soundOn) return;
+  if (!isSoundOnLocal()) return;
   const c = getCtx();
   if (!c) return;
   const o = c.createOscillator();

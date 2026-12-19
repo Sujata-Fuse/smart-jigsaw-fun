@@ -4,14 +4,20 @@ import { sfx } from "@/lib/sound";
 
 const AVATARS = ["🦁", "🐼", "🦊", "🐯", "🐵", "🦄", "🐰", "🐸", "🐨"];
 
-export function SignupScreen({ onDone, initialUser }: { onDone: (u: UserProfile) => void, initialUser?: UserProfile | null }) {
+export function SignupScreen({
+  onDone,
+  initialUser,
+}: {
+  onDone: (u: UserProfile) => void;
+  initialUser?: UserProfile | null;
+}) {
   const [name, setName] = useState(initialUser?.name || "");
   const [nickname, setNickname] = useState(initialUser?.nickname || "");
   const [age, setAge] = useState<string>(initialUser?.age?.toString() || "");
   const [avatar, setAvatar] = useState<string>(initialUser?.avatar || AVATARS[0]);
   const [err, setErr] = useState<string | null>(null);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmedName = name.trim();
     const trimmedNick = nickname.trim();
@@ -24,8 +30,8 @@ export function SignupScreen({ onDone, initialUser }: { onDone: (u: UserProfile)
       return;
     }
     const ageNum = age ? Number(age) : undefined;
-    if (age && (Number.isNaN(ageNum!) || ageNum! < 3 || ageNum! > 15)) {
-      setErr("Age should be between 3 and 15.");
+    if (age && (Number.isNaN(ageNum!) || ageNum! < 3 || ageNum! > 30)) {
+      setErr("Age should be between 3 and 30.");
       return;
     }
     const user: UserProfile = {
@@ -36,9 +42,14 @@ export function SignupScreen({ onDone, initialUser }: { onDone: (u: UserProfile)
       avatar,
       createdAt: initialUser?.createdAt || new Date().toISOString(),
     };
-    saveUser(user);
-    sfx.click();
-    onDone(user);
+    try {
+      await saveUser(user);
+      sfx.click();
+      onDone(user);
+    } catch (e: any) {
+      console.error("Save User Error:", e);
+      setErr(`Failed: ${e?.message || JSON.stringify(e)}`);
+    }
   };
 
   return (
@@ -49,7 +60,17 @@ export function SignupScreen({ onDone, initialUser }: { onDone: (u: UserProfile)
             key={i}
             className="flex aspect-square items-center justify-center rounded-lg text-xl shadow-card"
             style={{
-              background: ["#3b82f6","#a855f7","#f59e0b","#06b6d4","#ef4444","#facc15","#10b981","#8b5cf6","#ec4899"][i],
+              background: [
+                "#3b82f6",
+                "#a855f7",
+                "#f59e0b",
+                "#06b6d4",
+                "#ef4444",
+                "#facc15",
+                "#10b981",
+                "#8b5cf6",
+                "#ec4899",
+              ][i],
             }}
           >
             {ic}
@@ -119,10 +140,13 @@ export function SignupScreen({ onDone, initialUser }: { onDone: (u: UserProfile)
               <button
                 key={a}
                 type="button"
-                onClick={() => { setAvatar(a); sfx.click(); }}
+                onClick={() => {
+                  setAvatar(a);
+                  sfx.click();
+                }}
                 className={`flex aspect-square items-center justify-center rounded-xl border-2 text-2xl transition ${
                   avatar === a
-                    ? "border-cyan bg-gradient-primary shadow-glow scale-105"
+                    ? "border-[#6d28d9] bg-[#8b5cf6] shadow-glow scale-105"
                     : "border-white/10 bg-card/60"
                 }`}
               >
@@ -140,7 +164,7 @@ export function SignupScreen({ onDone, initialUser }: { onDone: (u: UserProfile)
 
         <button
           type="submit"
-          className="w-full rounded-2xl border-2 border-cyan/40 bg-gradient-primary py-4 text-lg font-extrabold tracking-wide text-primary-foreground shadow-glow transition active:scale-[0.98]"
+          className="w-full rounded-2xl border-b-[6px] border-[#6d28d9] bg-[#8b5cf6] py-4 text-lg font-extrabold tracking-wide text-primary-foreground shadow-glow transition active:scale-[0.98]"
         >
           {initialUser ? "💾 SAVE PROFILE" : "▶ START PLAYING"}
         </button>

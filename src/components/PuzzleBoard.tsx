@@ -32,16 +32,19 @@ export function PuzzleBoard({ image, size = 3, onSolved, onProgress }: Props) {
     solvedRef.current = false;
   }, [image, total]);
 
-  const pieceStyle = useMemo(() => (idx: number) => {
-    const row = Math.floor(idx / size);
-    const col = idx % size;
-    const pct = 100 / (size - 1);
-    return {
-      backgroundImage: `url(${image})`,
-      backgroundSize: `${size * 100}% ${size * 100}%`,
-      backgroundPosition: `${col * pct}% ${row * pct}%`,
-    } as React.CSSProperties;
-  }, [image, size]);
+  const pieceStyle = useMemo(
+    () => (idx: number) => {
+      const row = Math.floor(idx / size);
+      const col = idx % size;
+      const pct = 100 / (size - 1);
+      return {
+        backgroundImage: `url(${image})`,
+        backgroundSize: `${size * 100}% ${size * 100}%`,
+        backgroundPosition: `${col * pct}% ${row * pct}%`,
+      } as React.CSSProperties;
+    },
+    [image, size],
+  );
 
   const tryPlace = (pieceIdx: number, slotIdx: number) => {
     if (pieceIdx === slotIdx) {
@@ -94,7 +97,10 @@ export function PuzzleBoard({ image, size = 3, onSolved, onProgress }: Props) {
             <div
               key={slotIdx}
               data-slot={slotIdx}
-              onDragOver={(e) => { e.preventDefault(); setHoverSlot(slotIdx); }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setHoverSlot(slotIdx);
+              }}
               onDragLeave={() => setHoverSlot((c) => (c === slotIdx ? null : c))}
               onDrop={(e) => {
                 e.preventDefault();
@@ -103,10 +109,19 @@ export function PuzzleBoard({ image, size = 3, onSolved, onProgress }: Props) {
                 if (data) tryPlace(Number(data), slotIdx);
               }}
               className={`relative rounded-md border-2 transition ${
-                isPlaced ? "border-transparent" : isHover ? "border-cyan/80 bg-cyan/10" : "border-white/10 bg-white/5"
+                isPlaced
+                  ? "border-transparent"
+                  : isHover
+                    ? "border-cyan/80 bg-cyan/10"
+                    : "border-white/10 bg-white/5"
               } ${isShake ? "animate-pulse" : ""}`}
             >
-              {isPlaced && <div className="absolute inset-0 rounded-md animate-pop-in" style={pieceStyle(slotIdx)} />}
+              {isPlaced && (
+                <div
+                  className="absolute inset-0 rounded-md animate-pop-in"
+                  style={pieceStyle(slotIdx)}
+                />
+              )}
             </div>
           );
         })}
@@ -133,11 +148,17 @@ export function PuzzleBoard({ image, size = 3, onSolved, onProgress }: Props) {
                     e.dataTransfer.setData("text/plain", String(pieceIdx));
                     setDragging(pieceIdx);
                   }}
-                  onDragEnd={() => { setDragging(null); setHoverSlot(null); }}
+                  onDragEnd={() => {
+                    setDragging(null);
+                    setHoverSlot(null);
+                  }}
                   onTouchStart={() => setDragging(pieceIdx)}
                   onTouchMove={(e) => {
                     const t = e.touches[0];
-                    const el = document.elementFromPoint(t.clientX, t.clientY) as HTMLElement | null;
+                    const el = document.elementFromPoint(
+                      t.clientX,
+                      t.clientY,
+                    ) as HTMLElement | null;
                     const slotEl = el?.closest("[data-slot]") as HTMLElement | null;
                     setHoverSlot(slotEl ? Number(slotEl.dataset.slot) : null);
                   }}
